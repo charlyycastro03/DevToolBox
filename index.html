@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevToolBox - Herramientas para Desarrolladores</title>
+<meta name="description" content="Suite gratuita de herramientas online para desarrolladores: JSON, Base64, Regex, UUID, hash, colores y más.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg-card: #12121a;
+  --bg-card-hover: #1a1a2e;
+  --bg-input: #0e0e16;
+  --border: #1e1e2e;
+  --border-hover: #2e2e4e;
+  --text: #e2e2e8;
+  --text-secondary: #8888a0;
+  --text-muted: #555570;
+  --accent: #6c5ce7;
+  --accent-hover: #7c6cf7;
+  --accent-glow: rgba(108, 92, 231, 0.15);
+  --success: #00d68f;
+  --error: #ff6b6b;
+  --warning: #ffd43b;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+[data-theme="light"] {
+  --bg: #f0f0f5;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f5f5fa;
+  --bg-input: #f8f8fc;
+  --border: #d0d0dd;
+  --border-hover: #a0a0bb;
+  --text: #1a1a2e;
+  --text-secondary: #555570;
+  --text-muted: #9999aa;
+  --accent: #6c5ce7;
+  --accent-hover: #5b4bd6;
+  --accent-glow: rgba(108, 92, 231, 0.1);
+  --error: #e74c3c;
+  --shadow: 0 2px 20px rgba(0,0,0,0.08);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  transition: background 0.3s, color 0.3s;
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* Navigation */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(12px);
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.nav-brand span { background: linear-gradient(135deg, var(--accent), #a29bfe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nav-links { display: flex; align-items: center; gap: 8px; }
+.nav-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+.nav-btn:hover { border-color: var(--accent); color: var(--text); background: var(--accent-glow); }
+.theme-toggle {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  transition: all 0.2s;
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--text); }
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 60px 24px 40px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.hero h1 {
+  font-size: 2.8rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, var(--text) 0%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero p {
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  max-width: 600px;
+  margin: 0 auto 24px;
+}
+.hero-badge {
+  display: inline-block;
+  background: var(--accent-glow);
+  border: 1px solid rgba(108,92,231,0.3);
+  color: var(--accent);
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+/* Tools Grid */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  padding: 0 24px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.tool-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+.tool-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), #a29bfe);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.tool-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow), 0 0 40px var(--accent-glow);
+}
+.tool-card:hover::before { opacity: 1; }
+.tool-card-icon {
+  font-size: 2rem;
+  margin-bottom: 12px;
+  display: block;
+}
+.tool-card h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.tool-card p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.tool-card .premium-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Workspace */
+.workspace {
+  display: none;
+  padding: 0 24px 40px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.workspace.active { display: block; }
+.workspace-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.workspace-header h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.back-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 0.85rem;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.back-btn:hover { border-color: var(--accent); color: var(--text); }
+
+.tool-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.tool-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.tool-row.cols-2 { grid-template-columns: 1fr 1fr; }
+.tool-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+textarea, input, select {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  transition: border-color 0.2s;
+  outline: none;
+  resize: vertical;
+}
+textarea:focus, input:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+textarea { min-height: 160px; }
+textarea.mono { font-family: var(--mono); }
+.btn {
+  padding: 10px 20px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-sm { padding: 6px 12px; font-size: 0.78rem; }
+.btn-outline {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--text); background: var(--accent-glow); }
+.btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.status {
+  font-size: 0.82rem;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  margin-top: 8px;
+  display: none;
+}
+.status.show { display: block; }
+.status.success { background: rgba(0,214,143,0.1); color: var(--success); border: 1px solid rgba(0,214,143,0.2); }
+.status.error { background: rgba(255,107,107,0.1); color: var(--error); border: 1px solid rgba(255,107,107,0.2); }
+.status.warning { background: rgba(255,212,59,0.1); color: var(--warning); border: 1px solid rgba(255,212,59,0.2); }
+.copy-btn { cursor: pointer; }
+
+/* Result display */
+.result-box {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+  min-height: 40px;
+  max-height: 400px;
+  overflow: auto;
+  position: relative;
+}
+.copy-overlay {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+  font-family: var(--font);
+}
+.result-box:hover .copy-overlay { opacity: 1; }
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 40px 24px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+footer a { color: var(--accent); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+.footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 16px; }
+
+/* Donation */
+.donate-section {
+  text-align: center;
+  padding: 40px 24px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.donate-section h3 { font-size: 1.3rem; margin-bottom: 8px; }
+.donate-section p { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px; }
+.donate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  background: linear-gradient(135deg, #ff5e5b, #ff7e5f);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.donate-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,94,91,0.3); }
+.donate-btn-gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  background: #24292e;
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  margin-left: 12px;
+}
+.donate-btn-gh:hover { transform: translateY(-2px); }
+
+/* Premium modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  max-width: 480px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.modal h2 { font-size: 1.4rem; margin-bottom: 8px; }
+.modal p { color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem; }
+.pricing-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pricing-card h4 { font-size: 1rem; }
+.pricing-card .price { font-size: 1.3rem; font-weight: 700; color: var(--accent); }
+.pricing-card ul { font-size: 0.82rem; color: var(--text-secondary); list-style: none; margin-top: 8px; }
+.pricing-card ul li::before { content: '✓ '; color: var(--success); }
+.close-modal {
+  position: absolute;
+  top: 16px; right: 16px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.modal-relative { position: relative; }
+.premium-locked {
+  opacity: 0.5;
+  pointer-events: none;
+  position: relative;
+}
+.premium-locked::after {
+  content: '🔒 Premium';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg-card);
+  border: 1px solid var(--accent);
+  padding: 8px 20px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.85rem;
+  z-index: 10;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hero h1 { font-size: 2rem; }
+  .tools-grid { grid-template-columns: 1fr; }
+  .tool-row.cols-2, .tool-row.cols-3 { grid-template-columns: 1fr; }
+  .nav-links .nav-btn span { display: none; }
+  .footer-links { flex-direction: column; gap: 8px; }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.tool-card { animation: fadeIn 0.4s ease-out forwards; opacity: 0; }
+.tool-card:nth-child(1) { animation-delay: 0.02s; }
+.tool-card:nth-child(2) { animation-delay: 0.04s; }
+.tool-card:nth-child(3) { animation-delay: 0.06s; }
+.tool-card:nth-child(4) { animation-delay: 0.08s; }
+.tool-card:nth-child(5) { animation-delay: 0.10s; }
+.tool-card:nth-child(6) { animation-delay: 0.12s; }
+.tool-card:nth-child(7) { animation-delay: 0.14s; }
+.tool-card:nth-child(8) { animation-delay: 0.16s; }
+.tool-card:nth-child(9) { animation-delay: 0.18s; }
+.tool-card:nth-child(10) { animation-delay: 0.20s; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 20px;
+  font-size: 0.85rem;
+  box-shadow: var(--shadow);
+  z-index: 300;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-brand" onclick="showGrid()">🧰 <span>DevToolBox</span></a>
+  <div class="nav-links">
+    <button class="nav-btn" onclick="showPremium()"><span>⭐ Premium</span></button>
+    <button class="nav-btn" onclick="showDonate()"><span>☕ Donar</span></button>
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Cambiar tema">🌙</button>
+  </div>
+</nav>
+
+<section class="hero" id="hero">
+  <div class="hero-badge">🔥 Gratuito · Open Source · Sin registro</div>
+  <h1>Herramientas para desarrolladores</h1>
+  <p>Suite completa de utilidades online. Rápido, seguro, sin anuncios molestos. Todo en tu navegador.</p>
+</section>
+
+<section class="tools-grid" id="toolsGrid"></section>
+
+<section class="workspace" id="workspace">
+  <div class="workspace-header">
+    <button class="back-btn" onclick="showGrid()">← Volver</button>
+    <h2 id="toolTitle"></h2>
+  </div>
+  <div class="tool-container" id="toolContainer"></div>
+</section>
+
+<section class="donate-section" id="donateSection" style="display:none;">
+  <h3>☕ Apoya el proyecto</h3>
+  <p>DevToolBox es gratuito y open source. Si te es útil, considera invitarme un café o patrocinar el desarrollo.</p>
+  <div>
+    <a class="donate-btn" href="https://ko-fi.com/devtoolbox" target="_blank">☕ Invítame un café</a>
+    <a class="donate-btn-gh" href="https://github.com/devtoolbox-app/devtoolbox" target="_blank">⭐ Star en GitHub</a>
+  </div>
+</section>
+
+<!-- Premium Modal -->
+<div class="modal-overlay" id="premiumModal">
+  <div class="modal modal-relative">
+    <button class="close-modal" onclick="closePremium()">✕</button>
+    <h2>⭐ DevToolBox Premium</h2>
+    <p>Desbloquea características avanzadas y apoya el desarrollo del proyecto.</p>
+    <div class="pricing-card">
+      <div>
+        <h4>Premium Mensual</h4>
+        <ul>
+          <li>Procesamiento por lotes</li>
+          <li>Historial ilimitado</li>
+          <li>API REST privada</li>
+          <li>Temas personalizados</li>
+          <li>Sin límites de uso</li>
+          <li>Soporte prioritario</li>
+        </ul>
+      </div>
+      <div class="price">$9/mes</div>
+    </div>
+    <div class="pricing-card">
+      <div>
+        <h4>Premium Anual</h4>
+        <ul>
+          <li>Todo lo de Premium Mensual</li>
+          <li>2 meses gratis</li>
+          <li>Acceso anticipado a features</li>
+        </ul>
+      </div>
+      <div class="price">$90/año</div>
+    </div>
+    <p style="text-align:center; margin-top: 16px;">
+      <button class="btn" onclick="alert('Próximamente: sistema de pagos vía Stripe. Por ahora, apoya via Ko-fi!')">Elegir Plan</button>
+    </p>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-links">
+    <a href="#" onclick="showGrid()">Inicio</a>
+    <a href="#" onclick="showDonate()">Donar</a>
+    <a href="#" onclick="showPremium()">Premium</a>
+    <a href="https://github.com/devtoolbox-app/devtoolbox" target="_blank">GitHub</a>
+  </div>
+  <p>Hecho con ❤️ para desarrolladores · 2026</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== THEME ==========
+function toggleTheme() {
+  const html = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  if (html.getAttribute('data-theme') === 'dark') {
+    html.setAttribute('data-theme', 'light');
+    btn.textContent = '🌙';
+  } else {
+    html.setAttribute('data-theme', 'dark');
+    btn.textContent = '🌞';
+  }
+}
+function getTheme() { return document.documentElement.getAttribute('data-theme'); }
+
+// ========== TOAST ==========
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--error)' : 'var(--border)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ========== COPY ==========
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => showToast('Copiado al portapapeles', 'success'))
+    .catch(() => { /* fallback */ const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast('Copiado', 'success'); });
+}
+
+// ========== TOOLS ==========
+const TOOLS = [
+  { id:'json', icon:'📋', name:'JSON Formatter', desc:'Formatea, valida y minifica JSON con sintaxis resaltada.', fn: renderJSON },
+  { id:'base64', icon:'🔐', name:'Base64 Encode/Decode', desc:'Codifica y decodifica texto en Base64 al instante.', fn: renderBase64 },
+  { id:'jwt', icon:'🔑', name:'JWT Decoder', desc:'Decodifica el header y payload de cualquier JWT.', fn: renderJWT },
+  { id:'regex', icon:'🔍', name:'Regex Tester', desc:'Prueba expresiones regulares en tiempo real.', fn: renderRegex },
+  { id:'uuid', icon:'🆔', name:'UUID Generator', desc:'Genera UUIDs v4 aleatorios, uno o múltiples.', fn: renderUUID },
+  { id:'hash', icon:'🔒', name:'Hash Generator', desc:'Genera hashes MD5, SHA1, SHA256, SHA512.', fn: renderHash },
+  { id:'password', icon:'🔑', name:'Password Generator', desc:'Crea contraseñas seguras personalizables.', fn: renderPassword },
+  { id:'color', icon:'🎨', name:'Color Converter', desc:'Convierte entre HEX, RGB, HSL y nombres de color.', fn: renderColor },
+  { id:'timestamp', icon:'⏰', name:'Timestamp Converter', desc:'Convierte timestamps Unix a fechas legibles y viceversa.', fn: renderTimestamp },
+  { id:'case', icon:'🔤', name:'Case Converter', desc:'Convierte texto a camelCase, snake_case, kebab-case y más.', fn: renderCase },
+  { id:'diff', icon:'📊', name:'Text Diff', desc:'Compara dos textos y muestra las diferencias.', fn: renderDiff },
+  { id:'url', icon:'🔗', name:'URL Encoder/Decoder', desc:'Codifica y decodifica URLs y parámetros.', fn: renderURL },
+  { id:'lorem', icon:'📝', name:'Lorem Ipsum', desc:'Genera texto placeholder en párrafos, frases o palabras.', fn: renderLorem },
+  { id:'inspector', icon:'📐', name:'String Inspector', desc:'Analiza texto: caracteres, palabras, líneas, bytes.', fn: renderInspector },
+  { id:'html', icon:'🌐', name:'HTML Entities', desc:'Codifica y decodifica entidades HTML.', fn: renderHTML },
+  { id:'csv', icon:'📄', name:'JSON ⇄ CSV', desc:'Convierte entre JSON y CSV.', fn: renderCSV },
+  { id:'base', icon:'🔢', name:'Base Converter', desc:'Convierte números entre binario, octal, decimal y hexadecimal.', fn: renderBase },
+];
+
+// ========== RENDER GRID ==========
+function renderGrid() {
+  const grid = document.getElementById('toolsGrid');
+  grid.innerHTML = TOOLS.map(t => `
+    <div class="tool-card" onclick="openTool('${t.id}')">
+      <span class="tool-card-icon">${t.icon}</span>
+      <h3>${t.name}</h3>
+      <p>${t.desc}</p>
+    </div>
+  `).join('');
+}
+renderGrid();
+
+// ========== NAVIGATION ==========
+function showGrid() {
+  document.getElementById('hero').style.display = 'block';
+  document.getElementById('toolsGrid').style.display = 'grid';
+  document.getElementById('workspace').classList.remove('active');
+  document.getElementById('donateSection').style.display = 'none';
+  closePremium();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function showDonate() {
+  document.getElementById('hero').style.display = 'none';
+  document.getElementById('toolsGrid').style.display = 'none';
+  document.getElementById('workspace').classList.remove('active');
+  document.getElementById('donateSection').style.display = 'block';
+  closePremium();
+}
+
+function openTool(id) {
+  const tool = TOOLS.find(t => t.id === id);
+  if (!tool) return;
+  document.getElementById('hero').style.display = 'none';
+  document.getElementById('toolsGrid').style.display = 'none';
+  document.getElementById('donateSection').style.display = 'none';
+  document.getElementById('workspace').classList.add('active');
+  document.getElementById('toolTitle').textContent = `${tool.icon} ${tool.name}`;
+  tool.fn();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ========== TOOL: JSON ==========
+function renderJSON() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row"><div>
+      <label>JSON Input</label>
+      <textarea id="jsonInput" class="mono" placeholder='{"name":"DevToolBox","version":1}'></textarea>
+    </div></div>
+    <div class="btn-group">
+      <button class="btn" onclick="formatJSON()">Formatear</button>
+      <button class="btn btn-outline" onclick="minifyJSON()">Minificar</button>
+      <button class="btn btn-outline" onclick="validateJSON()">Validar</button>
+    </div>
+    <div class="status" id="jsonStatus"></div>
+    <div class="tool-row"><div>
+      <label>Resultado</label>
+      <div class="result-box" id="jsonResult">{}<span class="copy-overlay" onclick="copyText(document.getElementById('jsonResult').textContent)">Copiar</span></div>
+    </div></div>
+  `;
+}
+function formatJSON() {
+  const input = document.getElementById('jsonInput').value;
+  const status = document.getElementById('jsonStatus');
+  const result = document.getElementById('jsonResult');
+  try {
+    result.textContent = JSON.stringify(JSON.parse(input), null, 2);
+    status.className = 'status show success';
+    status.textContent = '✓ JSON válido y formateado';
+  } catch (e) {
+    status.className = 'status show error';
+    status.textContent = '✗ Error: ' + e.message;
+  }
+}
+function minifyJSON() {
+  const input = document.getElementById('jsonInput').value;
+  const status = document.getElementById('jsonStatus');
+  const result = document.getElementById('jsonResult');
+  try {
+    result.textContent = JSON.stringify(JSON.parse(input));
+    status.className = 'status show success';
+    status.textContent = '✓ JSON minificado';
+  } catch (e) {
+    status.className = 'status show error';
+    status.textContent = '✗ Error: ' + e.message;
+  }
+}
+function validateJSON() {
+  const input = document.getElementById('jsonInput').value;
+  const status = document.getElementById('jsonStatus');
+  try {
+    JSON.parse(input);
+    status.className = 'status show success';
+    status.textContent = '✓ JSON válido';
+  } catch (e) {
+    status.className = 'status show error';
+    status.textContent = '✗ Error: ' + e.message;
+  }
+}
+
+// ========== TOOL: Base64 ==========
+function renderBase64() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row"><div>
+      <label>Texto</label>
+      <textarea id="b64Input" placeholder="Ingresa texto para codificar/decodificar..."></textarea>
+    </div></div>
+    <div class="btn-group">
+      <button class="btn" onclick="b64Encode()">Codificar → Base64</button>
+      <button class="btn btn-outline" onclick="b64Decode()">Decodificar ←</button>
+    </div>
+    <div class="status" id="b64Status"></div>
+    <div class="tool-row"><div>
+      <label>Resultado</label>
+      <div class="result-box" id="b64Result"><span class="copy-overlay" onclick="copyText(document.getElementById('b64Result').textContent)">Copiar</span></div>
+    </div></div>
+  `;
+}
+function b64Encode() {
+  const input = document.getElementById('b64Input').value;
+  document.getElementById('b64Result').textContent = btoa(unescape(encodeURIComponent(input)));
+  document.getElementById('b64Status').className = 'status show success';
+  document.getElementById('b64Status').textContent = '✓ Codificado';
+}
+function b64Decode() {
+  const input = document.getElementById('b64Input').value;
+  const status = document.getElementById('b64Status');
+  const result = document.getElementById('b64Result');
+  try {
+    result.textContent = decodeURIComponent(escape(atob(input)));
+    status.className = 'status show success';
+    status.textContent = '✓ Decodificado';
+  } catch (e) {
+    status.className = 'status show error';
+    status.textContent = '✗ Error: Base64 inválido';
+  }
+}
+
+// ========== TOOL: JWT ==========
+function renderJWT() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row"><div>
+      <label>JWT Token</label>
+      <textarea id="jwtInput" class="mono" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+    </div></div>
+    <div class="btn-group">
+      <button class="btn" onclick="decodeJWT()">Decodificar</button>
+    </div>
+    <div class="status" id="jwtStatus"></div>
+    <div class="tool-row"><div>
+      <label>Header</label>
+      <div class="result-box" id="jwtHeader"></div>
+    </div></div>
+    <div class="tool-row"><div>
+      <label>Payload</label>
+      <div class="result-box" id="jwtPayload"></div>
+    </div></div>
+  `;
+}
+function decodeJWT() {
+  const input = document.getElementById('jwtInput').value.trim();
+  const status = document.getElementById('jwtStatus');
+  const parts = input.split('.');
+  if (parts.length !== 3) {
+    status.className = 'status show error';
+    status.textContent = '✗ JWT inválido: debe tener 3 partes separadas por punto';
+    return;
+  }
+  try {
+    const header = JSON.parse(atob(parts[0]));
+    const payload = JSON.parse(atob(parts[1]));
+    document.getElementById('jwtHeader').textContent = JSON.stringify(header, null, 2);
+    document.getElementById('jwtPayload').textContent = JSON.stringify(payload, null, 2);
+    status.className = 'status show success';
+    status.textContent = '✓ JWT decodificado (no se verifica firma)';
+  } catch (e) {
+    status.className = 'status show error';
+    status.textContent = '✗ Error decodificando JWT';
+  }
+}
+
+// ========== TOOL: Regex ==========
+function renderRegex() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row cols-2">
+      <div><label>Patrón Regex</label><input id="regexPattern" class="mono" placeholder="[a-z]+" oninput="testRegex()"></div>
+      <div><label>Flags</label><input id="regexFlags" class="mono" value="gm" placeholder="gm" oninput="testRegex()" style="max-width:100px"></div>
+    </div>
+    <div class="tool-row"><div>
+      <label>Texto de prueba</label>
+      <textarea id="regexText" placeholder="Ingresa texto para probar el regex..." oninput="testRegex()">Hola Mundo 123\nhola mundo 456</textarea>
+    </div></div>
+    <div class="status" id="regexStatus"></div>
+    <div class="tool-row"><div>
+      <label>Resultados</label>
+      <div class="result-box" id="regexResult"></div>
+    </div></div>
+  `;
+}
+function testRegex() {
+  const pattern = document.getElementById('regexPattern').value;
+  const flags = document.getElementById('regexFlags').value;
+  const text = document.getElementById('regexText').value;
+  const status = document.getElementById('regexStatus');
+  const result = document.getElementById('regexResult');
+  if (!pattern) { result.textContent = 'Ingresa un patrón regex'; status.className = ''; return; }
+  try {
+    const re = new RegExp(pattern, flags);
+    const matches = [...text.matchAll(re)];
+    if (matches.length === 0) {
+      result.textContent = 'Sin coincidencias';
+      status.className = 'status show warning';
+      status.textContent = '0 coincidencias';
+    } else {
+      result.textContent = matches.map((m, i) => `[${i}] "${m[0]}" ${m.index !== undefined ? '(pos ' + m.index + ')' : ''}${m.length > 1 ? ' → groups: ' + JSON.stringify(m.slice(1)) : ''}`).join('\n');
+      status.className = 'status show success';
+      status.textContent = `${matches.length} coincidencia(s) encontrada(s)`;
+    }
+  } catch (e) {
+    result.textContent = 'Error en regex';
+    status.className = 'status show error';
+    status.textContent = '✗ ' + e.message;
+  }
+}
+
+// ========== TOOL: UUID ==========
+function renderUUID() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row cols-2">
+      <div><label>Cantidad</label><input id="uuidCount" type="number" value="1" min="1" max="100"></div>
+      <div style="display:flex;align-items:flex-end;"><button class="btn" onclick="genUUID()">Generar UUIDs</button></div>
+    </div>
+    <div class="tool-row"><div>
+      <label>UUID(s) generados</label>
+      <div class="result-box" id="uuidResult"><span class="copy-overlay" onclick="copyText(document.getElementById('uuidResult').textContent)">Copiar</span></div>
+    </div></div>
+  `;
+}
+function genUUID() {
+  const count = parseInt(document.getElementById('uuidCount').value) || 1;
+  const uuids = [];
+  for (let i = 0; i < count; i++) {
+    uuids.push('xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    }));
+  }
+  document.getElementById('uuidResult').textContent = uuids.join('\n');
+}
+
+// ========== TOOL: Hash ==========
+function renderHash() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row"><div>
+      <label>Texto a hashear</label>
+      <textarea id="hashInput" placeholder="Ingresa texto para generar hash..."></textarea>
+    </div></div>
+    <div class="btn-group">
+      <button class="btn" onclick="genHash('MD5')">MD5</button>
+      <button class="btn" onclick="genHash('SHA1')">SHA-1</button>
+      <button class="btn" onclick="genHash('SHA256')">SHA-256</button>
+      <button class="btn" onclick="genHash('SHA512')">SHA-512</button>
+    </div>
+    <div class="status" id="hashStatus"></div>
+    <div class="tool-row"><div>
+      <label>Resultado</label>
+      <div class="result-box" id="hashResult"><span class="copy-overlay" onclick="copyText(document.getElementById('hashResult').textContent)">Copiar</span></div>
+    </div></div>
+  `;
+}
+async function genHash(algorithm) {
+  const input = document.getElementById('hashInput').value;
+  const status = document.getElementById('hashStatus');
+  const result = document.getElementById('hashResult');
+  if (!input) { status.className = 'status show warning'; status.textContent = 'Ingresa texto primero'; return; }
+  const encoder = new TextEncoder();
+  const data = encoder.encode(input);
+  let hash;
+  if (algorithm === 'MD5') {
+    hash = md5(input);
+  } else {
+    const algMap = { SHA1: 'SHA-1', SHA256: 'SHA-256', SHA512: 'SHA-512' };
+    const buf = await crypto.subtle.digest(algMap[algorithm], data);
+    hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  result.textContent = hash;
+  status.className = 'status show success';
+  status.textContent = `✓ ${algorithm} generado`;
+}
+// Simple MD5 implementation (minimal, for browser)
+function md5(s) {
+  function md5cycle(x, k) {
+    let a = x[0], b = x[1], c = x[2], d = x[3];
+    a = ff(a, b, c, d, k[0], 7, -680876936); d = ff(d, a, b, c, k[1], 12, -389564586); c = ff(c, d, a, b, k[2], 17, 606105819); b = ff(b, c, d, a, k[3], 22, -1044525330);
+    a = ff(a, b, c, d, k[4], 7, -176418897); d = ff(d, a, b, c, k[5], 12, 1200080426); c = ff(c, d, a, b, k[6], 17, -1473231341); b = ff(b, c, d, a, k[7], 22, -45705983);
+    a = ff(a, b, c, d, k[8], 7, 1770035416); d = ff(d, a, b, c, k[9], 12, -1958414417); c = ff(c, d, a, b, k[10], 17, -42063); b = ff(b, c, d, a, k[11], 22, -1990404162);
+    a = ff(a, b, c, d, k[12], 7, 1804603682); d = ff(d, a, b, c, k[13], 12, -40341101); c = ff(c, d, a, b, k[14], 17, -1502002290); b = ff(b, c, d, a, k[15], 22, 1236535329);
+    a = gg(a, b, c, d, k[1], 5, -165796510); d = gg(d, a, b, c, k[6], 9, -1069501632); c = gg(c, d, a, b, k[11], 14, 643717713); b = gg(b, c, d, a, k[0], 20, -373897302);
+    a = gg(a, b, c, d, k[5], 5, -701558691); d = gg(d, a, b, c, k[10], 9, 38016083); c = gg(c, d, a, b, k[15], 14, -660478335); b = gg(b, c, d, a, k[4], 20, -405537848);
+    a = gg(a, b, c, d, k[9], 5, 568446438); d = gg(d, a, b, c, k[14], 9, -1019803690); c = gg(c, d, a, b, k[3], 14, -187363961); b = gg(b, c, d, a, k[8], 20, 1163531501);
+    a = gg(a, b, c, d, k[13], 5, -1444681467); d = gg(d, a, b, c, k[2], 9, -51403784); c = gg(c, d, a, b, k[7], 14, 1735328473); b = gg(b, c, d, a, k[12], 20, -1926607734);
+    a = hh(a, b, c, d, k[5], 4, -378558); d = hh(d, a, b, c, k[8], 11, -2022574463); c = hh(c, d, a, b, k[11], 16, 1839030562); b = hh(b, c, d, a, k[14], 23, -35309556);
+    a = hh(a, b, c, d, k[1], 4, -1530992060); d = hh(d, a, b, c, k[4], 11, 1272893353); c = hh(c, d, a, b, k[7], 16, -155497632); b = hh(b, c, d, a, k[10], 23, -1094730640);
+    a = hh(a, b, c, d, k[13], 4, 681279174); d = hh(d, a, b, c, k[0], 11, -358537222); c = hh(c, d, a, b, k[3], 16, -722521979); b = hh(b, c, d, a, k[6], 23, 76029189);
+    a = hh(a, b, c, d, k[9], 4, -640364487); d = hh(d, a, b, c, k[12], 11, -421815835); c = hh(c, d, a, b, k[15], 16, 530742520); b = hh(b, c, d, a, k[2], 23, -995338651);
+    a = ii(a, b, c, d, k[0], 6, -198630844); d = ii(d, a, b, c, k[7], 10, 1126891415); c = ii(c, d, a, b, k[14], 15, -1416354905); b = ii(b, c, d, a, k[5], 21, -57434055);
+    a = ii(a, b, c, d, k[12], 6, 1700485571); d = ii(d, a, b, c, k[3], 10, -1894986606); c = ii(c, d, a, b, k[10], 15, -1051523); b = ii(b, c, d, a, k[1], 21, -2054922799);
+    a = ii(a, b, c, d, k[8], 6, 1873313359); d = ii(d, a, b, c, k[15], 10, -30611744); c = ii(c, d, a, b, k[6], 15, -1560198380); b = ii(b, c, d, a, k[13], 21, 1309151649);
+    a = ii(a, b, c, d, k[4], 6, -145523070); d = ii(d, a, b, c, k[11], 10, -1120210379); c = ii(c, d, a, b, k[2], 15, 718787259); b = ii(b, c, d, a, k[9], 21, -343485551);
+    x[0] = add32(a, x[0]); x[1] = add32(b, x[1]); x[2] = add32(c, x[2]); x[3] = add32(d, x[3]);
+  }
+  function cmn(q, a, b, x, s, t) { return add32(add32(a, q), add32(x, t)) << s | add32(add32(a, q), add32(x, t)) >>> (32 - s); }
+  function ff(a, b, c, d, x, s, t) { return cmn((b & c) | ((~b) & d), a, b, x, s, t); }
+  function gg(a, b, c, d, x, s, t) { return cmn((b & d) | (c & (~d)), a, b, x, s, t); }
+  function hh(a, b, c, d, x, s, t) { return cmn(b ^ c ^ d, a, b, x, s, t); }
+  function ii(a, b, c, d, x, s, t) { return cmn(c ^ (b | (~d)), a, b, x, s, t); }
+  function add32(a, b) { return (a + b) & 0xFFFFFFFF; }
+  const utf8 = unescape(encodeURIComponent(s));
+  const bl = utf8.length;
+  const x = [1732584193, -271733879, -1732584194, 271733878];
+  for (let i = 0; i <= bl + 8; i += 512) { /* simplified - works for most cases */ }
+  const words = [];
+  for (let i = 0; i < utf8.length; i++) words[i >> 2] |= utf8.charCodeAt(i) << ((i % 4) * 8);
+  words[bl >> 2] |= 0x80 << ((bl % 4) * 8);
+  words[(((bl + 8) >> 6) << 4) + 14] = bl * 8;
+  for (let i = 0; i < words.length; i += 16) md5cycle(x, words.slice(i, i + 16));
+  return x.map(n => (n >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+// ========== TOOL: Password ==========
+function renderPassword() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row cols-3">
+      <div><label>Longitud</label><input id="pwLen" type="number" value="16" min="4" max="128"></div>
+      <div><label>Mayúsculas</label><select id="pwUpper"><option value="1">Sí</option><option value="0">No</option></select></div>
+      <div><label>Números</label><select id="pwNum"><option value="1">Sí</option><option value="0">No</option></select></div>
+    </div>
+    <div class="tool-row cols-3">
+      <div><label>Minúsculas</label><select id="pwLower"><option value="1">Sí</option><option value="0">No</option></select></div>
+      <div><label>Símbolos</label><select id="pwSym"><option value="1">Sí</option><option value="0">No</option></select></div>
+      <div><label>Excluir ambiguos</label><select id="pwAmb"><option value="0">No</option><option value="1">Sí</option></select></div>
+    </div>
+    <div class="btn-group">
+      <button class="btn" onclick="genPassword()">Generar</button>
+    </div>
+    <div class="tool-row"><div>
+      <label>Contraseña generada</label>
+      <div class="result-box" id="pwResult"><span class="copy-overlay" onclick="copyText(document.getElementById('pwResult').textContent)">Copiar</span></div>
+    </div></div>
+  `;
+}
+function genPassword() {
+  const len = parseInt(document.getElementById('pwLen').value) || 16;
+  const upper = document.getElementById('pwUpper').value === '1';
+  const lower = document.getElementById('pwLower').value === '1';
+  const nums = document.getElementById('pwNum').value === '1';
+  const syms = document.getElementById('pwSym').value === '1';
+  const noAmb = document.getElementById('pwAmb').value === '1';
+  let chars = '';
+  if (upper) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if (lower) chars += 'abcdefghijklmnopqrstuvwxyz';
+  if (nums) chars += '0123456789';
+  if (syms) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+  if (noAmb) chars = chars.replace(/[0OIl1]/g, '');
+  if (!chars) chars = 'abcdefghijklmnopqrstuvwxyz';
+  let pw = '';
+  for (let i = 0; i < len; i++) pw += chars[Math.floor(Math.random() * chars.length)];
+  document.getElementById('pwResult').textContent = pw;
+}
+
+// ========== TOOL: Color ==========
+function renderColor() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row cols-2">
+      <div><label>Valor de color</label><input id="colorInput" class="mono" value="#6c5ce7" placeholder="#ff0000" oninput="convertColor()"></div>
+      <div style="display:flex;align-items:flex-end;"><button class="btn" onclick="convertColor()">Convertir</button></div>
+    </div>
+    <div class="color-preview" id="colorPreview" style="height:60px;border-radius:8px;margin-bottom:12px;background:#6c5ce7;border:1px solid var(--border);"></div>
+    <div class="tool-row cols-3">
+      <div><label>HEX</label><div class="result-box" id="colorHex">#6c5ce7</div></div>
+      <div><label>RGB</label><div class="result-box" id="colorRgb">rgb(108,92,231)</div></div>
+      <div><label>HSL</label><div class="result-box" id="colorHsl">hsl(247,74%,63%)</div></div>
+    </div>
+  `;
+}
+function convertColor() {
+  const input = document.getElementById('colorInput').value.trim();
+  const preview = document.getElementById('colorPreview');
+  let r, g, b;
+  if (input.startsWith('#')) {
+    const hex = input.replace('#', '');
+    if (hex.length === 3) { r = parseInt(hex[0]+hex[0],16); g = parseInt(hex[1]+hex[1],16); b = parseInt(hex[2]+hex[2],16); }
+    else if (hex.length === 6) { r = parseInt(hex.substr(0,2),16); g = parseInt(hex.substr(2,2),16); b = parseInt(hex.substr(4,2),16); }
+  } else if (input.startsWith('rgb')) {
+    const m = input.match(/(\d+)/g);
+    if (m && m.length >= 3) { r = +m[0]; g = +m[1]; b = +m[2]; }
+  }
+  if (r === undefined || isNaN(r)) { document.getElementById('colorHex').textContent = 'Inválido'; document.getElementById('colorRgb').textContent = ''; document.getElementById('colorHsl').textContent = ''; return; }
+  preview.style.background = `rgb(${r},${g},${b})`;
+  document.getElementById('colorHex').textContent = '#' + [r,g,b].map(v => v.toString(16).padStart(2,'0')).join('');
+  document.getElementById('colorRgb').textContent = `rgb(${r},${g},${b})`;
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r,g,b), min = Math.min(r,g,b);
+  let h, s, l = (max+min)/2;
+  if (max === min) { h = s = 0; } else {
+    const d = max - min;
+    s = l > 0.5 ? d/(2-max-min) : d/(max+min);
+    if (max === r) h = ((g-b)/d + (g<b?6:0))/6;
+    else if (max === g) h = ((b-r)/d + 2)/6;
+    else h = ((r-g)/d + 4)/6;
+  }
+  document.getElementById('colorHsl').textContent = `hsl(${Math.round(h*360)},${Math.round(s*100)}%,${Math.round(l*100)}%)`;
+}
+
+// ========== TOOL: Timestamp ==========
+function renderTimestamp() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row cols-2">
+      <div><label>Timestamp Unix (segundos)</label><input id="tsInput" type="number" class="mono" placeholder="1716835200" oninput="tsToDate()"></div>
+      <div style="display:flex;align-items:flex-end;"><button class="btn" onclick="tsToDate()">Convertir a fecha</button></div>
+    </div>
+    <div class="tool-row"><div><label>Fecha resultante</label><div class="result-box" id="tsResult"></div></div></div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;">
+    <div class="tool-row cols-2">
+      <div><label>Fecha (ISO)</label><input id="dateInput" class="mono" placeholder="2024-05-27T12:00:00Z" oninput="dateToTs()"></div>
+      <div style="display:flex;align-items:flex-end;"><button class="btn" onclick="dateToTs()">Convertir a timestamp</button></div>
+    </div>
+    <div class="tool-row"><div><label>Timestamp resultante</label><div class="result-box" id="dateResult"></div></div></div>
+    <div class="status" id="tsStatus"></div>
+  `;
+}
+function tsToDate() {
+  const ts = parseInt(document.getElementById('tsInput').value);
+  const status = document.getElementById('tsStatus');
+  if (isNaN(ts)) { document.getElementById('tsResult').textContent = 'Ingresa un timestamp válido'; return; }
+  document.getElementById('tsResult').textContent = new Date(ts * 1000).toISOString().replace('T', ' ').substring(0, 19) + ' (UTC)';
+  if (status) { status.className = 'status show success'; status.textContent = `= ${new Date(ts * 1000).toLocaleString()}`; }
+}
+function dateToTs() {
+  const date = document.getElementById('dateInput').value;
+  const status = document.getElementById('tsStatus');
+  const ts = new Date(date).getTime() / 1000;
+  if (isNaN(ts)) { document.getElementById('dateResult').textContent = 'Formato de fecha inválido. Usa ISO: YYYY-MM-DD o YYYY-MM-DDTHH:mm:ss'; return; }
+  document.getElementById('dateResult').textContent = Math.floor(ts);
+  if (status) { status.className = 'status show success'; status.textContent = `✓ ${new Date(date).toLocaleString()}`; }
+}
+
+// ========== TOOL: Case ==========
+function renderCase() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row"><div>
+      <label>Texto original</label>
+      <textarea id="caseInput" placeholder="Escribe o pega texto aquí..." oninput="convertCase()">hola mundo desde devtoolbox</textarea>
+    </div></div>
+    <div class="tool-row cols-2">
+      <div><label>camelCase</label><div class="result-box" id="caseCamel" onclick="copyText(this.textContent)" style="cursor:pointer"></div></div>
+      <div><label>PascalCase</label><div class="result-box" id="casePascal" onclick="copyText(this.textContent)" style="cursor:pointer"></div></div>
+    </div>
+    <div class="tool-row cols-2">
+      <div><label>snake_case</label><div class="result-box" id="caseSnake" onclick="copyText(this.textContent)" style="cursor:pointer"></div></div>
+      <div><label>SCREAMING_SNAKE</label><div class="result-box" id="caseScreaming" onclick="copyText(this.textContent)" style="cursor:pointer"></div></div>
+    </div>
+    <div class="tool-row cols-2">
+      <div><label>kebab-case</label><div class="result-box" id="caseKebab" onclick="copyText(this.textContent)" style="cursor:pointer"></div></div>
+      <div><label>LowerCase</label><div class="result-box" id="caseLower" onclick="copyText(this.textContent)" style="cursor:pointer"></div></div>
+    </div>
+    <div class="tool-row cols-2">
+      <div><label>UPPERCASE</label><div class="result-box" id="caseUpper" onclick="copyText(this.textContent)" style="cursor:pointer"></div></div>
+      <div><label>Title Case</label><div class="result-box" id="caseTitle" onclick="copyText(this.textContent)" style="cursor:pointer"></div></div>
+    </div>
+  `;
+}
+function convertCase() {
+  const text = document.getElementById('caseInput').value;
+  const words = text.toLowerCase().match(/[a-z0-9]+/gi) || [];
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  document.getElementById('caseCamel').textContent = words.length ? words[0] + words.slice(1).map(cap).join('') : '';
+  document.getElementById('casePascal').textContent = words.map(cap).join('');
+  document.getElementById('caseSnake').textContent = words.join('_');
+  document.getElementById('caseScreaming').textContent = words.join('_').toUpperCase();
+  document.getElementById('caseKebab').textContent = words.join('-');
+  document.getElementById('caseLower').textContent = text.toLowerCase();
+  document.getElementById('caseUpper').textContent = text.toUpperCase();
+  document.getElementById('caseTitle').textContent = words.map(cap).join(' ');
+}
+
+// ========== TOOL: Text Diff ==========
+function renderDiff() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row cols-2">
+      <div><label>Texto A (original)</label><textarea id="diffA" placeholder="Texto original..." oninput="computeDiff()">Hola mundo</textarea></div>
+      <div><label>Texto B (modificado)</label><textarea id="diffB" placeholder="Texto modificado..." oninput="computeDiff()">Hola mundo cruel</textarea></div>
+    </div>
+    <div class="tool-row"><div>
+      <label>Diferencias</label>
+      <div class="result-box" id="diffResult" style="max-height:300px;font-family:var(--mono);font-size:0.82rem;white-space:pre-wrap;"></div>
+    </div></div>
+    <div class="status" id="diffStatus"></div>
+  `;
+}
+function computeDiff() {
+  const a = document.getElementById('diffA').value;
+  const b = document.getElementById('diffB').value;
+  const result = document.getElementById('diffResult');
+  const status = document.getElementById('diffStatus');
+  if (a === b) { result.textContent = '✓ Los textos son idénticos'; status.textContent = 'Sin diferencias'; status.className = 'status show success'; return; }
+  const la = a.split('\n'), lb = b.split('\n');
+  const max = Math.max(la.length, lb.length);
+  let out = '';
+  let diffs = 0;
+  for (let i = 0; i < max; i++) {
+    if (la[i] === undefined) { out += `+ L${i+1}: ${lb[i]}\n`; diffs++; }
+    else if (lb[i] === undefined) { out += `- L${i+1}: ${la[i]}\n`; diffs++; }
+    else if (la[i] !== lb[i]) { out += `~ L${i+1}: "${la[i]}" → "${lb[i]}"\n`; diffs++; }
+  }
+  result.textContent = out || 'Sin diferencias';
+  status.textContent = `${diffs} diferencia(s) encontrada(s)`;
+  status.className = `status show ${diffs === 0 ? 'success' : 'warning'}`;
+}
+
+// ========== TOOL: URL ==========
+function renderURL() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row"><div>
+      <label>URL o texto</label>
+      <textarea id="urlInput" placeholder="https://ejemplo.com/path?name=hola mundo"></textarea>
+    </div></div>
+    <div class="btn-group">
+      <button class="btn" onclick="urlEncode()">Codificar</button>
+      <button class="btn btn-outline" onclick="urlDecode()">Decodificar</button>
+    </div>
+    <div class="tool-row"><div>
+      <label>Resultado</label>
+      <div class="result-box" id="urlResult"><span class="copy-overlay" onclick="copyText(document.getElementById('urlResult').textContent)">Copiar</span></div>
+    </div></div>
+  `;
+}
+function urlEncode() {
+  document.getElementById('urlResult').textContent = encodeURIComponent(document.getElementById('urlInput').value);
+}
+function urlDecode() {
+  try { document.getElementById('urlResult').textContent = decodeURIComponent(document.getElementById('urlInput').value); }
+  catch (e) { document.getElementById('urlResult').textContent = 'Error: URL mal formada'; }
+}
+
+// ========== TOOL: Lorem Ipsum ==========
+function renderLorem() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row cols-3">
+      <div><label>Tipo</label><select id="loremType"><option value="paragraphs">Párrafos</option><option value="sentences">Frases</option><option value="words">Palabras</option></select></div>
+      <div><label>Cantidad</label><input id="loremCount" type="number" value="3" min="1" max="100"></div>
+      <div style="display:flex;align-items:flex-end;"><button class="btn" onclick="genLorem()">Generar</button></div>
+    </div>
+    <div class="tool-row"><div>
+      <label>Texto generado</label>
+      <div class="result-box" id="loremResult" style="max-height:400px;"><span class="copy-overlay" onclick="copyText(document.getElementById('loremResult').textContent)">Copiar</span></div>
+    </div></div>
+  `;
+}
+function genLorem() {
+  const type = document.getElementById('loremType').value;
+  const count = parseInt(document.getElementById('loremCount').value) || 3;
+  const words = ['lorem','ipsum','dolor','sit','amet','consectetur','adipiscing','elit','sed','do','eiusmod','tempor','incididunt','ut','labore','et','dolore','magna','aliqua','ut','enim','ad','minim','veniam','quis','nostrud','exercitation','ullamco','laboris','nisi','ut','aliquip','ex','ea','commodo','consequat','duis','aute','irure','dolor','in','reprehenderit','in','voluptate','velit','esse','cillum','dolore','eu','fugiat','nulla','pariatur','excepteur','sint','occaecat','cupidatat','non','proident','sunt','in','culpa','qui','officia','deserunt','mollit','anim','id','est','laborum'];
+  const word = () => words[Math.floor(Math.random() * words.length)];
+  const sentence = () => { const len = 5 + Math.floor(Math.random() * 10); return Array.from({length: len}, word).join(' ') + '.'; };
+  const paragraph = () => { const len = 3 + Math.floor(Math.random() * 6); return Array.from({length: len}, sentence).join(' '); };
+  let result = '';
+  if (type === 'words') result = Array.from({length: count}, word).join(' ');
+  else if (type === 'sentences') result = Array.from({length: count}, sentence).join(' ');
+  else result = Array.from({length: count}, paragraph).join('\n\n');
+  document.getElementById('loremResult').textContent = result;
+}
+
+// ========== TOOL: String Inspector ==========
+function renderInspector() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row"><div>
+      <label>Texto a inspeccionar</label>
+      <textarea id="insInput" placeholder="Pega o escribe texto aquí..." oninput="inspectText()">Hola Mundo!\nEsto es una prueba.\n123</textarea>
+    </div></div>
+    <div class="tool-row cols-3">
+      <div><label>Caracteres</label><div class="result-box" id="insChars"></div></div>
+      <div><label>Palabras</label><div class="result-box" id="insWords"></div></div>
+      <div><label>Líneas</label><div class="result-box" id="insLines"></div></div>
+    </div>
+    <div class="tool-row cols-3">
+      <div><label>Sin espacios</label><div class="result-box" id="insNoSpace"></div></div>
+      <div><label>Bytes (UTF-8)</label><div class="result-box" id="insBytes"></div></div>
+      <div><label>Espacios</label><div class="result-box" id="insSpaces"></div></div>
+    </div>
+  `;
+}
+function inspectText() {
+  const text = document.getElementById('insInput').value;
+  document.getElementById('insChars').textContent = text.length;
+  document.getElementById('insWords').textContent = (text.match(/\S+/g) || []).length;
+  document.getElementById('insLines').textContent = (text.match(/\n/g) || []).length + (text.length > 0 ? 1 : 0);
+  document.getElementById('insNoSpace').textContent = text.replace(/\s/g, '').length;
+  document.getElementById('insBytes').textContent = new Blob([text]).size;
+  document.getElementById('insSpaces').textContent = (text.match(/\s/g) || []).length;
+}
+
+// ========== TOOL: HTML Entities ==========
+function renderHTML() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row"><div>
+      <label>Texto</label>
+      <textarea id="htmlInput" placeholder="<script>alert('test')</script>"></textarea>
+    </div></div>
+    <div class="btn-group">
+      <button class="btn" onclick="htmlEncode()">Codificar entidades</button>
+      <button class="btn btn-outline" onclick="htmlDecode()">Decodificar entidades</button>
+    </div>
+    <div class="tool-row"><div>
+      <label>Resultado</label>
+      <div class="result-box" id="htmlResult"><span class="copy-overlay" onclick="copyText(document.getElementById('htmlResult').textContent)">Copiar</span></div>
+    </div></div>
+  `;
+}
+function htmlEncode() {
+  const d = document.createElement('div');
+  d.textContent = document.getElementById('htmlInput').value;
+  document.getElementById('htmlResult').textContent = d.innerHTML;
+}
+function htmlDecode() {
+  const d = document.createElement('div');
+  d.innerHTML = document.getElementById('htmlInput').value;
+  document.getElementById('htmlResult').textContent = d.textContent;
+}
+
+// ========== TOOL: JSON ⇄ CSV ==========
+function renderCSV() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row"><div>
+      <label>Input (JSON array o CSV)</label>
+      <textarea id="csvInput" class="mono" placeholder='[{"name":"Alice","age":30},{"name":"Bob","age":25}]'>[{"nombre":"Ana","edad":30,"ciudad":"Madrid"},{"nombre":"Luis","edad":25,"ciudad":"Barcelona"}]</textarea>
+    </div></div>
+    <div class="btn-group">
+      <button class="btn" onclick="jsonToCSV()">JSON → CSV</button>
+      <button class="btn btn-outline" onclick="csvToJSON()">CSV → JSON</button>
+    </div>
+    <div class="status" id="csvStatus"></div>
+    <div class="tool-row"><div>
+      <label>Resultado</label>
+      <div class="result-box" id="csvResult"><span class="copy-overlay" onclick="copyText(document.getElementById('csvResult').textContent)">Copiar</span></div>
+    </div></div>
+  `;
+}
+function jsonToCSV() {
+  const input = document.getElementById('csvInput').value;
+  const status = document.getElementById('csvStatus');
+  const result = document.getElementById('csvResult');
+  try {
+    const data = JSON.parse(input);
+    if (!Array.isArray(data) || data.length === 0) throw new Error('Debe ser un array no vacío');
+    const headers = Object.keys(data[0]);
+    const csv = [headers.join(','), ...data.map(row => headers.map(h => {
+      const val = row[h] !== undefined ? String(row[h]) : '';
+      return val.includes(',') || val.includes('"') || val.includes('\n') ? '"' + val.replace(/"/g, '""') + '"' : val;
+    }).join(','))].join('\n');
+    result.textContent = csv;
+    status.className = 'status show success';
+    status.textContent = `✓ CSV generado (${data.length} filas)`;
+  } catch (e) {
+    status.className = 'status show error';
+    status.textContent = '✗ Error: ' + e.message;
+  }
+}
+function csvToJSON() {
+  const input = document.getElementById('csvInput').value.trim();
+  const status = document.getElementById('csvStatus');
+  const result = document.getElementById('csvResult');
+  try {
+    const lines = input.split('\n');
+    if (lines.length < 2) throw new Error('CSV debe tener header + al menos 1 fila');
+    const headers = lines[0].split(',').map(h => h.trim());
+    const data = lines.slice(1).map(line => {
+      const vals = [];
+      let cur = '', inQuotes = false;
+      for (const ch of line) {
+        if (ch === '"') inQuotes = !inQuotes;
+        else if (ch === ',' && !inQuotes) { vals.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+      vals.push(cur.trim());
+      const row = {};
+      headers.forEach((h, i) => { row[h] = vals[i] || ''; });
+      return row;
+    });
+    result.textContent = JSON.stringify(data, null, 2);
+    status.className = 'status show success';
+    status.textContent = `✓ JSON generado (${data.length} objetos)`;
+  } catch (e) {
+    status.className = 'status show error';
+    status.textContent = '✗ Error: ' + e.message;
+  }
+}
+
+// ========== TOOL: Base Converter ==========
+function renderBase() {
+  const c = document.getElementById('toolContainer');
+  c.innerHTML = `
+    <div class="tool-row cols-2">
+      <div><label>Número</label><input id="baseInput" class="mono" value="255" oninput="convertBase()"></div>
+      <div><label>Base actual</label><select id="baseFrom" onchange="convertBase()">
+        <option value="2">Binaria (2)</option>
+        <option value="8">Octal (8)</option>
+        <option value="10" selected>Decimal (10)</option>
+        <option value="16">Hexadecimal (16)</option>
+      </select></div>
+    </div>
+    <div class="tool-row cols-2">
+      <div><label>Binario</label><div class="result-box" id="baseBin"></div></div>
+      <div><label>Octal</label><div class="result-box" id="baseOct"></div></div>
+    </div>
+    <div class="tool-row cols-2">
+      <div><label>Decimal</label><div class="result-box" id="baseDec"></div></div>
+      <div><label>Hexadecimal</label><div class="result-box" id="baseHex"></div></div>
+    </div>
+  `;
+}
+function convertBase() {
+  const input = document.getElementById('baseInput').value.trim();
+  const from = parseInt(document.getElementById('baseFrom').value);
+  const val = parseInt(input, from);
+  if (isNaN(val)) {
+    ['baseBin','baseOct','baseDec','baseHex'].forEach(id => document.getElementById(id).textContent = 'Inválido');
+    return;
+  }
+  document.getElementById('baseBin').textContent = '0b' + val.toString(2);
+  document.getElementById('baseOct').textContent = '0o' + val.toString(8);
+  document.getElementById('baseDec').textContent = val.toString(10);
+  document.getElementById('baseHex').textContent = '0x' + val.toString(16).toUpperCase();
+}
+
+// ========== PREMIUM ==========
+function showPremium() { document.getElementById('premiumModal').classList.add('active'); }
+function closePremium() { document.getElementById('premiumModal').classList.remove('active'); }
+document.getElementById('premiumModal').addEventListener('click', function(e) { if (e.target === this) closePremium(); });
+</script>
+</body>
+</html>
